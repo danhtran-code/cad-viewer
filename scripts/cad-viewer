@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Mở trình xem bản vẽ CAD (web app cục bộ).
+#   cad-viewer                 → mở trang trống
+#   cad-viewer <file.dwg|dxf>  → mở thẳng bản vẽ (dùng khi nhấp đúp trong Files)
+set -euo pipefail
+
+PORT=8765
+ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/cad-viewer"
+BASE="http://127.0.0.1:${PORT}"
+
+# Đảm bảo máy chủ cục bộ đang chạy
+if ! curl -fs -o /dev/null "$BASE/app/"; then
+    systemctl --user start cad-viewer.service
+    for _ in $(seq 1 30); do
+        curl -fs -o /dev/null "$BASE/app/" && break
+        sleep 0.2
+    done
+fi
+
+url="$BASE/app/"
+if [[ $# -ge 1 ]]; then
+    file="$(realpath -- "$1")"
+    [[ -f "$file" ]] || { notify-send "CAD-Viewer" "Không tìm thấy file: $1"; exit 1; }
+
+    # Dọn liên kết tạm cũ hơn 1 ngày
+    find "$ROOT/f" -mindepth 1 -maxdepth 1 -type d -mmin +1440 -exec rm -rf {} + 2>/dev/null || true
+
+    # Liên kết file vào thư mục ngẫu nhiên để máy chủ cục bộ phục vụ được
+    token="$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+    mkdir -p "$ROOT/f/$token"
+    name="$(basename -- "$file")"
+    ln -s -- "$file" "$ROOT/f/$token/$name"
+    enc="$(/usr/bin/python3 -I -c 'import sys, urllib.parse as u; print(u.quote(sys.argv[1]))' "$name")"
+    url="$BASE/app/?file=$(/usr/bin/python3 -I -c 'import sys, urllib.parse as u; print(u.quote(sys.argv[1], safe=""))' "/f/$token/$enc")"
+fi
+
+# Mở dạng cửa sổ ứng dụng riêng nếu có Chrome/Chromium, ngược lại dùng trình duyệt mặc định.
+# Dùng hồ sơ Chrome riêng: không có tiện ích mở rộng/bộ nhớ đệm của trình duyệt hằng ngày
+# chen vào (tiện ích có thể làm treo bước vẽ bản vẽ).
+for b in google-chrome chromium-browser chromium; do
+    if command -v "$b" >/dev/null; then
+        exec "$b" --user-data-dir="$ROOT/chrome-profile" --no-first-run \
+            --no-default-browser-check --app="$url" --class=cad-viewer >/dev/null 2>&1
+    fi
+done
+exec xdg-open "$url"

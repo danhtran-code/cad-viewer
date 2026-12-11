@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CAD-Viewer</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23264b73'/><path d='M7 24 L16 7 L25 24 Z' fill='none' stroke='white' stroke-width='2.5'/><circle cx='16' cy='18' r='3' fill='white'/></svg>" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">CAD-Viewer</div>
+      <button id="open-btn" class="btn" type="button">Mở bản vẽ…</button>
+      <input id="file-input" type="file" accept=".dwg,.dxf" hidden />
+      <div id="file-name" class="file-name"></div>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </header>
+
+    <main id="viewer-pane" class="viewer-pane">
+      <div id="cad-container" class="cad-container"></div>
+      <nav id="layout-tabs" class="layout-tabs" aria-label="Sheet" hidden></nav>
+
+      <div id="welcome" class="welcome">
+        <div class="welcome-card">
+          <h1>Xem bản vẽ AutoCAD</h1>
+          <p>Kéo thả file <b>.dwg</b> hoặc <b>.dxf</b> vào đây, hoặc</p>
+          <button id="welcome-open" class="btn btn-primary" type="button">Chọn file bản vẽ…</button>
+          <ul class="tips">
+            <li>Lăn chuột: phóng to / thu nhỏ</li>
+            <li>Giữ chuột giữa (hoặc chuột trái ở chế độ Pan) và kéo: di chuyển</li>
+            <li>Nhấp đúp chuột giữa: xem toàn bộ bản vẽ</li>
+            <li>Thanh công cụ bên phải: layer, đo khoảng cách, tìm chữ…</li>
+          </ul>
+          <p class="privacy">Bản vẽ được đọc ngay trên máy này, không tải lên mạng.</p>
+        </div>
+      </div>
+
+      <div id="drop-overlay" class="drop-overlay" hidden>Thả file để mở</div>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
