@@ -4,3 +4,5 @@ public/workers/
 public/fonts/
 build/
 dist-web/
+.venv/
+__pycache__/

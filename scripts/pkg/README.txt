@@ -14,6 +14,7 @@ Có:
 CÀI ĐẶT
 -------
 Yêu cầu: Fedora (hoặc Linux có systemd), Python 3, Google Chrome hoặc Chromium.
+App chạy trong môi trường ảo Python riêng, được tạo tự động khi cài; không cài gì vào Python của hệ thống.
 Lần cài đầu cần có mạng để tải bộ font CAD (~90 MB).
 
   1. Giải nén gói:

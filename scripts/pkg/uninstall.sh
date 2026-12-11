@@ -16,7 +16,7 @@ update-desktop-database "$DATA/applications" 2>/dev/null || true
 gtk-update-icon-cache -q -t "$DATA/icons/hicolor" 2>/dev/null || true
 
 # Thư mục app: chỉ gồm app, font CAD đã tải, liên kết tạm và hồ sơ trình duyệt riêng
-if [[ -d "$ROOT" && -f "$ROOT/app/index.html" ]]; then
+if [[ -d "$ROOT" && ( -f "$ROOT/www/app/index.html" || -f "$ROOT/app/index.html" ) ]]; then
     rm -rf -- "$ROOT"
 fi
 

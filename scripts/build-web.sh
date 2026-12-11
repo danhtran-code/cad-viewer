@@ -17,6 +17,7 @@ rm -rf "$OUT/fonts"
 mkdir -p "$OUT/fonts"
 tmp="$(mktemp)"; trap 'rm -f "$tmp"' EXIT
 curl -fsSL --retry 3 -o "$tmp" "$REMOTE/fonts.json"
-python3 -I scripts/web-fonts.py "$tmp" "$REMOTE" "$OUT/fonts"
+# Python trong môi trường ảo của dự án (uv tự tạo .venv theo pyproject.toml)
+uv run --quiet --project . python -I scripts/web-fonts.py "$tmp" "$REMOTE" "$OUT/fonts"
 touch "$OUT/.nojekyll"
 echo "Xong: $OUT/ ($(du -sh "$OUT" | cut -f1))"

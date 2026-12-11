@@ -27,7 +27,8 @@ chạy `npm run build:web`).
 ```
 
 Script sẽ:
-- build app và chép vào `~/.local/share/cad-viewer/app`
+- build app và chép vào `~/.local/share/cad-viewer/www/app` (máy chủ cục bộ chỉ phục vụ `www/`)
+- tạo môi trường ảo Python riêng cho app: `~/.local/share/cad-viewer/venv`. Máy chủ cục bộ và các script phụ trợ đều chạy bằng môi trường này, không dùng Python hệ thống
 - chạy máy chủ cục bộ `http://127.0.0.1:8765` (systemd user service `cad-viewer`, tự chạy khi đăng nhập; chỉ máy này truy cập được)
 - cài lệnh `cad-viewer`, biểu tượng **CAD-Viewer** trong menu
 - đặt app làm mặc định khi **nhấp đúp** file `.dwg` / `.dxf` trong Files
@@ -41,6 +42,8 @@ Sau khi sửa code, chạy lại `./scripts/install.sh` để cập nhật.
 - Lăn chuột: phóng to/thu nhỏ · kéo chuột giữa: di chuyển · thanh công cụ bên phải: layer, đo, tìm chữ…
 
 ## Phát triển
+
+Script Python của dự án (ví dụ `scripts/web-fonts.py`) chạy trong môi trường ảo `.venv` của dự án, do `uv` quản lý theo `pyproject.toml`: `uv run python -I scripts/...`. Các script này chỉ dùng thư viện chuẩn.
 
 ```bash
 npm install

@@ -6,6 +6,7 @@ set -euo pipefail
 
 PORT=8765
 ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/cad-viewer"
+PY="$ROOT/venv/bin/python"     # môi trường ảo của app (tạo khi cài)
 BASE="http://127.0.0.1:${PORT}"
 
 # Đảm bảo máy chủ cục bộ đang chạy
@@ -23,15 +24,15 @@ if [[ $# -ge 1 ]]; then
     [[ -f "$file" ]] || { notify-send "CAD-Viewer" "Không tìm thấy file: $1"; exit 1; }
 
     # Dọn liên kết tạm cũ hơn 1 ngày
-    find "$ROOT/f" -mindepth 1 -maxdepth 1 -type d -mmin +1440 -exec rm -rf {} + 2>/dev/null || true
+    find "$ROOT/www/f" -mindepth 1 -maxdepth 1 -type d -mmin +1440 -exec rm -rf {} + 2>/dev/null || true
 
     # Liên kết file vào thư mục ngẫu nhiên để máy chủ cục bộ phục vụ được
     token="$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"
-    mkdir -p "$ROOT/f/$token"
+    mkdir -p "$ROOT/www/f/$token"
     name="$(basename -- "$file")"
-    ln -s -- "$file" "$ROOT/f/$token/$name"
-    enc="$(/usr/bin/python3 -I -c 'import sys, urllib.parse as u; print(u.quote(sys.argv[1]))' "$name")"
-    url="$BASE/app/?file=$(/usr/bin/python3 -I -c 'import sys, urllib.parse as u; print(u.quote(sys.argv[1], safe=""))' "/f/$token/$enc")"
+    ln -s -- "$file" "$ROOT/www/f/$token/$name"
+    enc="$("$PY" -I -c 'import sys, urllib.parse as u; print(u.quote(sys.argv[1]))' "$name")"
+    url="$BASE/app/?file=$("$PY" -I -c 'import sys, urllib.parse as u; print(u.quote(sys.argv[1], safe=""))' "/f/$token/$enc")"
 fi
 
 # Mở dạng cửa sổ ứng dụng riêng nếu có Chrome/Chromium, ngược lại dùng trình duyệt mặc định.

@@ -1,4 +1,4 @@
-#!/usr/bin/python3 -I
+#!/usr/bin/env python3
 """Tạo danh mục font (fonts.json) cho bản web của CAD-Viewer (GitHub Pages).
 
 - Bộ font CAD (SHX/TTF) không chép lên trang web mà tải thẳng từ kho gốc

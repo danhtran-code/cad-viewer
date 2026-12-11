@@ -1,4 +1,4 @@
-#!/usr/bin/python3 -I
+#!/usr/bin/env python3
 """Gộp font trên máy vào danh mục font của cad-viewer (app/fonts/fonts.json).
 
 - Font của người dùng (mặc định mọi font trong ~/.local/share/fonts, ~/.fonts và

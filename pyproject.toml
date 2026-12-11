@@ -1,0 +1,9 @@
+[project]
+name = "cad-viewer-tools"
+version = "1.0.0"
+description = "Script Python hỗ trợ build CAD-Viewer (chỉ dùng thư viện chuẩn)"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv]
+package = false

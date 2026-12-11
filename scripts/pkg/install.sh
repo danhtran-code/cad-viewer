@@ -29,32 +29,51 @@ done
 [[ -n "$BROWSER" ]] || echo "Lưu ý: chưa có Google Chrome/Chromium — app sẽ mở bằng trình duyệt mặc định." \
     "Nên cài Chromium để có cửa sổ riêng: sudo dnf install chromium"
 
+# --- Môi trường ảo Python của app (máy chủ cục bộ + script phụ trợ) --------------
+VENV="$ROOT/venv"
+VPY="$VENV/bin/python"
+if ! "$VPY" -c 'import sys' 2>/dev/null; then      # chưa có, hoặc hỏng sau khi nâng cấp Python
+    say "Tạo môi trường ảo Python: $VENV"
+    rm -rf "$VENV"
+    mkdir -p "$ROOT"
+    python3 -m venv "$VENV" || die "không tạo được môi trường ảo (sudo dnf install python3)"
+fi
+
 # --- App ----------------------------------------------------------------------
-say "Chép app vào $ROOT/app"
-mkdir -p "$ROOT/f"
-rm -rf "$ROOT/app.new"
-cp -r "$PKG/app" "$ROOT/app.new"
+# Máy chủ cục bộ chỉ phục vụ thư mục www/ (app + liên kết tạm tới bản vẽ đang mở);
+# venv/ và hồ sơ trình duyệt riêng (chrome-profile/) nằm ngoài, không truy cập qua web được.
+WWW="$ROOT/www"
+OLD_APP="$WWW/app"
+[[ -d "$OLD_APP" ]] || OLD_APP="$ROOT/app"          # bản cài cũ (trước khi tách www/)
+
+say "Chép app vào $WWW/app"
+mkdir -p "$WWW/f"
+rm -rf "$WWW/app.new"
+cp -r "$PKG/app" "$WWW/app.new"
 
 # Giữ lại font CAD đã tải ở lần cài trước (khỏi tải lại)
-if [[ -f "$PKG/fonts/manifest.sha256" && ! -f "$ROOT/app.new/fonts/fonts.json" ]]; then
-    mkdir -p "$ROOT/app.new/fonts"
-    if [[ -d "$ROOT/app/fonts" ]]; then
-        cp -a "$ROOT/app/fonts/." "$ROOT/app.new/fonts/"
-        rm -rf "$ROOT/app.new/fonts/user" "$ROOT/app.new/fonts/fonts.json" "$ROOT/app.new/fonts/fonts.base.json"
+if [[ -f "$PKG/fonts/manifest.sha256" && ! -f "$WWW/app.new/fonts/fonts.json" ]]; then
+    mkdir -p "$WWW/app.new/fonts"
+    if [[ -d "$OLD_APP/fonts" ]]; then
+        cp -a "$OLD_APP/fonts/." "$WWW/app.new/fonts/"
+        rm -rf "$WWW/app.new/fonts/user" "$WWW/app.new/fonts/fonts.json" "$WWW/app.new/fonts/fonts.base.json"
     fi
 fi
-rm -rf "$ROOT/app"
-mv "$ROOT/app.new" "$ROOT/app"
+rm -rf "$WWW/app"
+mv "$WWW/app.new" "$WWW/app"
+# Dọn bố cục cũ (app/ và f/ nằm thẳng trong $ROOT)
+[[ -f "$ROOT/app/index.html" ]] && rm -rf "$ROOT/app"
+[[ -d "$ROOT/f" ]] && rm -rf "$ROOT/f"
 
 # --- Font CAD -----------------------------------------------------------------
-FONTS="$ROOT/app/fonts"
+FONTS="$WWW/app/fonts"
 if [[ -f "$PKG/fonts/manifest.sha256" ]]; then
     BASE_URL="$(cat "$PKG/fonts/source-url")"
     say "Font CAD: kiểm tra / tải từ $BASE_URL"
     cfg="$(mktemp)"
     trap 'rm -f "$cfg"' EXIT
     # File nào chưa có hoặc sai mã kiểm tra thì đưa vào danh sách tải (cấu hình curl)
-    python3 -I - "$PKG/fonts/manifest.sha256" "$FONTS" "$BASE_URL" "$cfg" <<'PYEOF'
+    "$VPY" -I - "$PKG/fonts/manifest.sha256" "$FONTS" "$BASE_URL" "$cfg" <<'PYEOF'
 import hashlib, sys, urllib.parse
 from pathlib import Path
 manifest, fonts, base, cfg = sys.argv[1], Path(sys.argv[2]), sys.argv[3], sys.argv[4]
@@ -89,7 +108,7 @@ PYEOF
 fi
 
 say "Font: gộp font có sẵn trên máy (~/.local/share/fonts, ~/.fonts)"
-python3 -I "$PKG/tools/sync-fonts.py" "$FONTS"
+"$VPY" -I "$PKG/tools/sync-fonts.py" "$FONTS"
 
 # --- Lệnh, máy chủ cục bộ, menu ---------------------------------------------
 say "Lệnh cad-viewer"
@@ -102,7 +121,7 @@ cat > "$HOME/.config/systemd/user/cad-viewer.service" <<EOF
 Description=Máy chủ cục bộ cho CAD-Viewer (127.0.0.1:$PORT)
 
 [Service]
-ExecStart=/usr/bin/python3 -I -m http.server $PORT --bind 127.0.0.1 --directory "$ROOT"
+ExecStart=$VPY -I -m http.server $PORT --bind 127.0.0.1 --directory "$WWW"
 Restart=on-failure
 
 [Install]
