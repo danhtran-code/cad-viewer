@@ -5,7 +5,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 DEST="public/fonts"
-REPO="https://github.com/mlightcad/cad-data.git"
+source scripts/fonts-source.sh
 
 if [[ -f "$DEST/fonts.json" && "${1:-}" != "--force" ]]; then
     echo "fonts: đã có ($(find "$DEST" -type f | wc -l) file) — bỏ qua (dùng --force để tải lại)"
@@ -14,9 +14,12 @@ fi
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-echo "fonts: tải từ $REPO ..."
-GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 --filter=blob:none --sparse "$REPO" "$tmp/cad-data"
+echo "fonts: tải từ $FONTS_REPO (commit ${FONTS_REPO_COMMIT:0:7}) ..."
+export GIT_TERMINAL_PROMPT=0
+git init -q "$tmp/cad-data"
 git -C "$tmp/cad-data" sparse-checkout set fonts
+git -C "$tmp/cad-data" fetch -q --depth 1 --filter=blob:none "$FONTS_REPO" "$FONTS_REPO_COMMIT"
+git -C "$tmp/cad-data" checkout -q FETCH_HEAD
 rm -rf "$DEST"
 mkdir -p "$(dirname "$DEST")"
 cp -r "$tmp/cad-data/fonts" "$DEST"

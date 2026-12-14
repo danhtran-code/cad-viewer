@@ -1,0 +1,43 @@
+# Khi phát hành một Release trên GitHub (tag dạng v1.2.3), tự build gói cài đặt Linux
+# và gắn vào Release đó:
+#   CAD-Viewer-<phiên bản>-linux.tar.gz          gói nhẹ, font CAD tải khi cài
+#   CAD-Viewer-<phiên bản>-linux-offline.tar.gz  kèm sẵn font CAD, cài không cần mạng
+# Phiên bản trong package.json phải khớp tag (v1.0.0 ↔ "version": "1.0.0").
+name: Build Linux packages for Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Kiểm tra phiên bản khớp tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if [[ "$TAG" != "v$VERSION" ]]; then
+            echo "::error::Tag $TAG không khớp phiên bản package.json ($VERSION). Đặt tag là v$VERSION."
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: ./scripts/package.sh
+      - run: ./scripts/package.sh --with-fonts
+
+      - name: Gắn gói vào Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" build/*.tar.gz build/*.tar.gz.sha256 --clobber

@@ -8,8 +8,7 @@ và `@mlightcad/libredwg-converter` (GPL-3.0, bộ đọc DWG).
 
 ## Dùng ngay trên web
 
-Mở trang GitHub Pages của kho này (**Settings → Pages** hiện đường link), rồi kéo thả file
-`.dwg`/`.dxf` vào. Không cần cài đặt. Bản vẽ được đọc ngay trong trình duyệt và không tải lên
+Mở **https://danhtran-code.github.io/cad-viewer/** rồi kéo thả file `.dwg`/`.dxf` vào. Không cần cài đặt. Bản vẽ được đọc ngay trong trình duyệt và không tải lên
 máy chủ nào.
 
 Bản web dùng font Liberation (giấy phép OFL, có đủ tiếng Việt) thay cho Arial / Segoe UI /
@@ -20,10 +19,27 @@ Times New Roman, còn bộ font CAD (SHX) tải từ kho gốc
 Trang web tự cập nhật mỗi khi đẩy code lên nhánh `main` (`.github/workflows/pages.yml`
 chạy `npm run build:web`).
 
-## Cài đặt trên máy (Fedora/Linux)
+## Tải bản cài đặt cho Linux
+
+Vào **[Releases](https://github.com/danhtran-code/cad-viewer/releases/latest)**, tải một trong hai gói:
+
+| Gói | Dung lượng | Ghi chú |
+|---|---|---|
+| `CAD-Viewer-<phiên bản>-linux.tar.gz` | ~4 MB | tải font CAD khi cài (cần mạng) |
+| `CAD-Viewer-<phiên bản>-linux-offline.tar.gz` | ~75 MB | kèm sẵn font CAD, cài không cần mạng |
 
 ```bash
-./scripts/install.sh      # không cần sudo
+tar xf CAD-Viewer-*-linux*.tar.gz
+cd CAD-Viewer-*/
+./install.sh              # không cần sudo
+```
+
+Yêu cầu: Linux có systemd (Fedora, Ubuntu…), Python 3, Google Chrome hoặc Chromium.
+
+## Cài đặt từ mã nguồn (Fedora/Linux)
+
+```bash
+./scripts/install.sh      # không cần sudo; cần Node.js và uv
 ```
 
 Script sẽ:
@@ -55,8 +71,13 @@ npm run build    # ra dist/
 
 ```bash
 npm run package                       # build/CAD-Viewer-<phiên bản>-linux.tar.gz (~4 MB)
-./scripts/package.sh --with-fonts     # kèm sẵn font CAD (~90 MB), cài không cần mạng
+./scripts/package.sh --with-fonts     # build/CAD-Viewer-<phiên bản>-linux-offline.tar.gz (~75 MB)
 ```
+
+**Phát hành lên GitHub:** tăng `"version"` trong `package.json`, đẩy code lên, rồi trên GitHub
+vào **Releases → Draft a new release**, đặt tag `v<phiên bản>` (ví dụ `v1.0.1`) và bấm
+**Publish release**. Workflow `.github/workflows/release.yml` tự build hai gói trên và gắn vào
+Release (vài phút). Tag phải khớp phiên bản trong `package.json`, nếu không workflow báo lỗi.
 
 Người nhận giải nén rồi chạy `./install.sh` (không cần sudo, không cần Node). Xem
 `scripts/pkg/README.txt`, file này được chép vào gói thành `README.txt`.

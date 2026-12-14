@@ -14,11 +14,11 @@ WITH_FONTS=0
 [[ "${1:-}" == "--with-fonts" ]] && WITH_FONTS=1
 
 # Nguồn tải font CAD khi cài (đã ghim theo commit, kèm mã kiểm tra sha256)
-FONTS_REPO_COMMIT="24ba5d4a6baa5574ea9bf4cca93c196ed4c666fb"
-FONTS_URL="https://raw.githubusercontent.com/mlightcad/cad-data/${FONTS_REPO_COMMIT}/fonts"
+source scripts/fonts-source.sh
 
 VERSION="$(node -p "require('./package.json').version")"
 NAME="CAD-Viewer-${VERSION}-linux"
+(( WITH_FONTS )) && NAME="${NAME}-offline"
 OUT="$PROJECT/build"
 STAGE="$OUT/$NAME"
 
@@ -59,7 +59,7 @@ echo "==> Giấy phép"
     echo "của từng thư viện có tại https://www.npmjs.com/package/<tên thư viện>"
     echo "và https://github.com/mlightcad. LibreDWG: https://www.gnu.org/software/libredwg/"
     echo
-    echo "Bộ font CAD (SHX/TTF) được tải khi cài từ https://github.com/mlightcad/cad-data"
+    echo "Bộ font CAD (SHX/TTF) lấy từ https://github.com/mlightcad/cad-data"
     echo "(commit ${FONTS_REPO_COMMIT}); kho này không ghi giấy phép cụ thể."
     echo
     echo "=========================================================================="

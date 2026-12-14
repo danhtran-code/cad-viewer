@@ -4,8 +4,8 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-FONTS_REPO_COMMIT="24ba5d4a6baa5574ea9bf4cca93c196ed4c666fb"
-REMOTE="https://raw.githubusercontent.com/mlightcad/cad-data/${FONTS_REPO_COMMIT}/fonts"
+source scripts/fonts-source.sh
+REMOTE="$FONTS_URL"
 OUT=dist-web
 
 node scripts/copy-workers.mjs
