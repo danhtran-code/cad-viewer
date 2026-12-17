@@ -28,13 +28,27 @@ Nếu máy chưa có Chromium, cài thêm bằng lệnh:
        sudo dnf install chromium
 
 
-FONT CHỮ
---------
-Bản vẽ thường dùng font của Windows (Arial, Segoe UI, Times New Roman, .VnTime, VNI…).
-Gói KHÔNG kèm sẵn các font này vì đó là font có bản quyền. Để chữ hiển thị giống hệt
-AutoCAD, bạn làm như sau:
-  1. Chép font từ máy Windows (thư mục C:\Windows\Fonts) vào ~/.local/share/fonts/
-  2. Chạy lại ./install.sh
+THÊM FONT CỦA BẠN
+-----------------
+App đọc được font CAD (.shx) và font Windows (.ttf, .otf), kể cả font tiếng Việt kiểu cũ:
+VNI, .VnTime (TCVN3/ABC), bigfont VietCAD. Gói KHÔNG kèm sẵn các font này vì lý do bản
+quyền; bạn dùng font mình đang có, ví dụ lấy từ máy Windows:
+  - Font AutoCAD:  C:\Program Files\Autodesk\AutoCAD <năm>\Fonts
+  - Font Windows:  C:\Windows\Fonts
+
+Cách 1 - Khi cài app:
+  1. Chép font vào thư mục fonts/ cạnh file install.sh (để nguyên file .zip cũng được)
+  2. Chạy ./install.sh
+
+Cách 2 - App đã cài rồi: mở Terminal, chạy lệnh sau với thư mục hoặc file .zip chứa font
+       cad-viewer --add-fonts ~/Downloads/Fonts
+  rồi đóng và mở lại CAD-Viewer.
+  (Nếu báo không tìm thấy lệnh, dùng: ~/.local/bin/cad-viewer --add-fonts ...)
+
+Font đã thêm nằm ở ~/.local/share/cad-viewer/fonts và được giữ lại khi cập nhật app.
+Đừng chép thẳng vào ~/.local/share/cad-viewer/www: chỗ đó bị xóa mỗi lần cài.
+
+Lưu ý: file .ttc chưa được hỗ trợ. File .shx hỏng bị bỏ qua và được liệt kê trên màn hình.
 
 Font nào không có trên máy sẽ được thay bằng font gần giống, vẫn đủ dấu tiếng Việt.
 

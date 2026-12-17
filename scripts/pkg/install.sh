@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Cài CAD-Viewer cho người dùng hiện tại (không cần sudo, không cần Node).
-#   - chép app vào ~/.local/share/cad-viewer/app
+#   - chép app vào ~/.local/share/cad-viewer/www/app
 #   - tải bộ font CAD (lần đầu, ~90 MB, cần mạng) và gộp font có sẵn trên máy
 #   - máy chủ cục bộ 127.0.0.1:8765 (systemd user service, tự chạy khi đăng nhập)
 #   - lệnh ~/.local/bin/cad-viewer, biểu tượng trong menu, mở .dwg/.dxf bằng nhấp đúp
@@ -52,7 +52,7 @@ rm -rf "$WWW/app.new"
 cp -r "$PKG/app" "$WWW/app.new"
 
 # Giữ lại font CAD đã tải ở lần cài trước (khỏi tải lại)
-if [[ -f "$PKG/fonts/manifest.sha256" && ! -f "$WWW/app.new/fonts/fonts.json" ]]; then
+if [[ -f "$PKG/tools/cad-fonts/manifest.sha256" && ! -f "$WWW/app.new/fonts/fonts.json" ]]; then
     mkdir -p "$WWW/app.new/fonts"
     if [[ -d "$OLD_APP/fonts" ]]; then
         cp -a "$OLD_APP/fonts/." "$WWW/app.new/fonts/"
@@ -67,13 +67,13 @@ mv "$WWW/app.new" "$WWW/app"
 
 # --- Font CAD -----------------------------------------------------------------
 FONTS="$WWW/app/fonts"
-if [[ -f "$PKG/fonts/manifest.sha256" ]]; then
-    BASE_URL="$(cat "$PKG/fonts/source-url")"
+if [[ -f "$PKG/tools/cad-fonts/manifest.sha256" ]]; then
+    BASE_URL="$(cat "$PKG/tools/cad-fonts/source-url")"
     say "Font CAD: kiểm tra / tải từ $BASE_URL"
     cfg="$(mktemp)"
     trap 'rm -f "$cfg"' EXIT
     # File nào chưa có hoặc sai mã kiểm tra thì đưa vào danh sách tải (cấu hình curl)
-    "$VPY" -I - "$PKG/fonts/manifest.sha256" "$FONTS" "$BASE_URL" "$cfg" <<'PYEOF'
+    "$VPY" -I - "$PKG/tools/cad-fonts/manifest.sha256" "$FONTS" "$BASE_URL" "$cfg" <<'PYEOF'
 import hashlib, sys, urllib.parse
 from pathlib import Path
 manifest, fonts, base, cfg = sys.argv[1], Path(sys.argv[2]), sys.argv[3], sys.argv[4]
@@ -98,13 +98,23 @@ PYEOF
         echo "    cần tải $n file…"
         curl -fsSL --retry 3 --parallel --parallel-max 8 --config "$cfg" \
             || die "không tải được font CAD — kiểm tra mạng rồi chạy lại ./install.sh"
-        (cd "$FONTS" && sha256sum --quiet -c "$PKG/fonts/manifest.sha256") \
+        (cd "$FONTS" && sha256sum --quiet -c "$PKG/tools/cad-fonts/manifest.sha256") \
             || die "font tải về không khớp mã kiểm tra — chạy lại ./install.sh"
     else
         echo "    đã đủ font"
     fi
-    cp "$PKG/fonts/fonts.json" "$FONTS/fonts.json"
+    cp "$PKG/tools/cad-fonts/fonts.json" "$FONTS/fonts.json"
     rm -f "$FONTS/fonts.base.json"
+fi
+
+# Font của người dùng: thả vào fonts/ cạnh install.sh (nhận cả .zip). Cất ở $ROOT/fonts, ngoài
+# www/, để lần cài sau vẫn còn.
+install -Dm644 "$PKG/tools/add-fonts.py" "$ROOT/tools/add-fonts.py"
+install -Dm644 "$PKG/tools/sync-fonts.py" "$ROOT/tools/sync-fonts.py"
+if [[ -d "$PKG/fonts" ]] && find "$PKG/fonts" -type f ! -name '*.txt' -print -quit | grep -q .; then
+    say "Font của bạn (thư mục fonts/)"
+    "$VPY" -I "$PKG/tools/add-fonts.py" "$ROOT/fonts" "$PKG/fonts" \
+        || echo "    Lưu ý: có font không đọc được, xem thông báo ở trên."
 fi
 
 say "Font: gộp font có sẵn trên máy (~/.local/share/fonts, ~/.fonts)"

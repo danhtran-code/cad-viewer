@@ -2,12 +2,23 @@
 # Mở trình xem bản vẽ CAD (web app cục bộ).
 #   cad-viewer                 → mở trang trống
 #   cad-viewer <file.dwg|dxf>  → mở thẳng bản vẽ (dùng khi nhấp đúp trong Files)
+#   cad-viewer --add-fonts <file|thư mục>...  → thêm font (.shx .ttf .otf .zip) vào app
 set -euo pipefail
 
 PORT=8765
 ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/cad-viewer"
 PY="$ROOT/venv/bin/python"     # môi trường ảo của app (tạo khi cài)
 BASE="http://127.0.0.1:${PORT}"
+
+if [[ "${1:-}" == "--add-fonts" ]]; then
+    shift
+    [[ $# -ge 1 ]] || { echo "Cách dùng: cad-viewer --add-fonts <file hoặc thư mục font>..." >&2; exit 1; }
+    rc=0
+    "$PY" -I "$ROOT/tools/add-fonts.py" "$ROOT/fonts" "$@" || rc=$?
+    "$PY" -I "$ROOT/tools/sync-fonts.py" "$ROOT/www/app/fonts"
+    echo "Xong. Đóng và mở lại CAD-Viewer để dùng font mới."
+    exit "$rc"
+fi
 
 # Đảm bảo máy chủ cục bộ đang chạy
 if ! curl -fs -o /dev/null "$BASE/app/"; then

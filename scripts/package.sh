@@ -30,14 +30,13 @@ echo "==> Dựng gói $NAME"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"/{bin,share,tools,fonts}
 cp -r dist "$STAGE/app"
-if (( WITH_FONTS )); then
-    rmdir "$STAGE/fonts"
-else
+if (( ! WITH_FONTS )); then
+    mkdir -p "$STAGE/tools/cad-fonts"
     # bỏ font khỏi app, chỉ giữ danh mục + mã kiểm tra để cài đặt tự tải
     (cd public/fonts && find . -type f ! -name fonts.json -printf '%P\0' | sort -z \
-        | xargs -0 sha256sum) > "$STAGE/fonts/manifest.sha256"
-    cp public/fonts/fonts.json "$STAGE/fonts/fonts.json"
-    printf '%s\n' "$FONTS_URL" > "$STAGE/fonts/source-url"
+        | xargs -0 sha256sum) > "$STAGE/tools/cad-fonts/manifest.sha256"
+    cp public/fonts/fonts.json "$STAGE/tools/cad-fonts/fonts.json"
+    printf '%s\n' "$FONTS_URL" > "$STAGE/tools/cad-fonts/source-url"
     rm -rf "$STAGE/app/fonts"
 fi
 
@@ -46,6 +45,8 @@ install -m644 scripts/pkg/README.txt "$STAGE/README.txt"
 install -m755 scripts/cad-viewer "$STAGE/bin/cad-viewer"
 install -m644 scripts/cad-viewer.svg "$STAGE/share/cad-viewer.svg"
 install -m644 scripts/sync-fonts.py "$STAGE/tools/sync-fonts.py"
+install -m644 scripts/add-fonts.py "$STAGE/tools/add-fonts.py"
+install -m644 scripts/pkg/fonts/CHEP-FONT-VAO-DAY.txt "$STAGE/fonts/"
 printf 'CAD-Viewer %s (%s)\n' "$VERSION" "$(date +%F)" > "$STAGE/VERSION"
 
 echo "==> Giấy phép"

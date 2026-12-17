@@ -17,6 +17,7 @@ import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
 import { fixDxf } from './dxf-fix'
 import { installTextAlignFix } from './text-align-fix'
 import { installRemoteFontUrls } from './remote-fonts'
+import { installVietnameseFonts, loadFontAliases } from './vn-fonts'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
@@ -58,16 +59,14 @@ function getManager(): AcApDocManager {
     })
   )
 
-  // Font: luôn đọc danh mục mới nhất (không dùng bản lưu cũ trong IndexedDB) và
-  // ưu tiên Arial làm font dự phòng — có đủ chữ tiếng Việt, khác với simsun/txt.shx
-  const fonts = FontManager.instance
-  fonts.enableFontCache = false
-  fonts.defaultFonts = new Set(['arial', ...fonts.defaultFonts])
+  // Font: luôn đọc danh mục mới nhất (không dùng bản lưu cũ trong IndexedDB)
+  FontManager.instance.enableFontCache = false
   // Tắt gộp glyph (InstancedMesh) của thư viện: chế độ này làm mất chữ font TTF
   // (khung tên, thuộc tính block). Vẽ từng chữ chậm hơn chút nhưng hiển thị đúng.
   AcTrMTextRenderer.getInstance().setMeshGlyphInstancing(false)
   installTextAlignFix()
   installRemoteFontUrls()
+  installVietnameseFonts()
 
   manager = AcApDocManager.createInstance({
     container,
@@ -87,6 +86,16 @@ function getManager(): AcApDocManager {
     }
   })!
   return manager
+}
+
+/**
+ * Font dự phòng: Arial cho font TTF thiếu và chữ tiếng Việt Unicode, simplex cho font SHX
+ * thiếu (giống AutoCAD). Đặt lại trước mỗi lần mở vì createInstance trả về bộ mặc định
+ * của thư viện (simsun, hztxt — không có chữ tiếng Việt).
+ */
+function setFallbackFonts() {
+  const fonts = FontManager.instance
+  fonts.defaultFonts = new Set(['arial', 'simplex', ...fonts.defaultFonts])
 }
 
 // ---- Thanh tab sheet: Model / Layout1 / Layout2… ----
@@ -178,6 +187,7 @@ function switchSheet(sheet: SheetInfo) {
 // Cửa chẩn đoán (dùng trong DevTools / kiểm thử tự động)
 ;(window as unknown as { cadViewer: object }).cadViewer = {
   get manager() { return manager },
+  get fonts() { return FontManager.instance },
   listSheets
 }
 
@@ -196,6 +206,7 @@ async function openDrawing(name: string, load: () => Promise<ArrayBuffer>) {
   opening = true
   setStatus('Đang mở…')
   try {
+    await loadFontAliases()
     let content = await load()
     if (/\.dxf$/i.test(name)) {
       const fix = fixDxf(content)
@@ -205,7 +216,9 @@ async function openDrawing(name: string, load: () => Promise<ArrayBuffer>) {
       }
     }
     welcome.hidden = true
-    const ok = await getManager().openDocument(name, content, {
+    const viewer = getManager()
+    setFallbackFonts()
+    const ok = await viewer.openDocument(name, content, {
       mode: AcEdOpenMode.Read,
       minimumChunkSize: 1000
     })

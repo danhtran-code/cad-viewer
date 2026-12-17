@@ -36,6 +36,27 @@ cd CAD-Viewer-*/
 
 Yêu cầu: Linux có systemd (Fedora, Ubuntu…), Python 3, Google Chrome hoặc Chromium.
 
+## Thêm font của bạn (bản cài trên máy)
+
+App đọc được font CAD (`.shx`) và font Windows (`.ttf`, `.otf`), kể cả font tiếng Việt kiểu cũ:
+VNI, .VnTime (TCVN3/ABC), bigfont VietCAD (VNS, ROMANSVN, VCAD…). Gói tải về không kèm các font
+này vì lý do bản quyền; hãy dùng font bạn đang có, ví dụ thư mục `Fonts` của AutoCAD hoặc
+`C:\Windows\Fonts`.
+
+- **Khi cài app:** chép font vào thư mục `fonts/` cạnh `install.sh` (để nguyên `.zip` cũng được),
+  rồi chạy `./install.sh`.
+- **App đã cài rồi:** chạy lệnh sau, rồi đóng và mở lại app.
+
+  ```bash
+  cad-viewer --add-fonts ~/Downloads/Fonts      # thư mục, file font hoặc file .zip
+  ```
+
+Font được cất ở `~/.local/share/cad-viewer/fonts` và giữ lại khi cập nhật app. Đừng chép thẳng vào
+`~/.local/share/cad-viewer/www`, chỗ đó bị xóa mỗi lần cài. Bản web chưa hỗ trợ thêm font.
+
+Khi cài từ mã nguồn, thư mục `fonts/` nằm ở gốc dự án; thư mục này không được đưa lên GitHub.
+Phần xử lý font Việt kiểu cũ nằm ở `src/vn-fonts.ts`.
+
 ## Cài đặt từ mã nguồn (Fedora/Linux)
 
 ```bash
@@ -105,5 +126,8 @@ Người nhận giải nén rồi chạy `./install.sh` (không cần sudo, khô
   rõ hướng chữ. Xem `src/dxf-fix.ts`.
 - Chữ một dòng canh Top/Middle được canh theo chiều cao chữ như AutoCAD (thư viện gốc canh
   theo khung bao thực tế nên dòng có dấu và không dấu bị lệch nhau). Xem `src/text-align-fix.ts`.
+- File SHX hỏng (toàn byte 0) bị bỏ qua; `sync-fonts.py` in danh sách khi cài.
+- Chữ được hiện theo đúng font ghi trong bản vẽ. Nếu chữ gõ bằng bảng mã khác với font đó (ví dụ
+  chữ TCVN3 nhưng kiểu chữ dùng font VNI) thì vẫn sai, giống như trong AutoCAD.
 - Font .ttc chưa được hỗ trợ. Bản vẽ dùng font không có trên máy sẽ hiển thị bằng Arial.
 - LibreDWG đọc tốt đa số bản vẽ 2D; một số đối tượng đặc biệt (3D solid, proxy object của plugin) có thể không hiển thị.

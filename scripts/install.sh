@@ -17,6 +17,9 @@ install -m755 scripts/pkg/install.sh scripts/pkg/uninstall.sh "$STAGE/"
 install -m755 scripts/cad-viewer "$STAGE/bin/cad-viewer"
 install -m644 scripts/cad-viewer.svg "$STAGE/share/cad-viewer.svg"
 install -m644 scripts/sync-fonts.py "$STAGE/tools/sync-fonts.py"
+install -m644 scripts/add-fonts.py "$STAGE/tools/add-fonts.py"
+# Font riêng của dự án (fonts/: file .zip, .shx, .ttf, .otf) — chỉ cài trên máy này
+[[ -d fonts ]] && cp -r fonts "$STAGE/fonts"
 printf 'CAD-Viewer %s (dev %s)\n' "$(node -p "require('./package.json').version")" "$(date +%F)" \
     > "$STAGE/VERSION"
 

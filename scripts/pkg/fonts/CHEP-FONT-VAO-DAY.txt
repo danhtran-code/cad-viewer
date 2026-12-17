@@ -1,0 +1,8 @@
+Chép font của bạn vào thư mục này TRƯỚC khi chạy ./install.sh
+
+  - Nhận: .shx  .ttf  .otf  và file .zip chứa các font đó (không cần giải nén).
+  - Để trong thư mục con cũng được.
+
+Đã cài app rồi? Không cần cài lại, dùng lệnh:
+
+  cad-viewer --add-fonts <file hoặc thư mục font>

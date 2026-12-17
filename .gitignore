@@ -2,6 +2,8 @@ node_modules/
 dist/
 public/workers/
 public/fonts/
+# Font CAD / font Việt của người dùng: không rõ giấy phép, không đưa lên GitHub
+/fonts/
 build/
 dist-web/
 .venv/
