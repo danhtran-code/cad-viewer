@@ -8,3 +8,4 @@ build/
 dist-web/
 .venv/
 __pycache__/
+.cloudflare/

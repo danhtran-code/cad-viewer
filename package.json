@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "fetch-fonts": "bash scripts/fetch-fonts.sh",
     "package": "bash scripts/package.sh",
-    "build:web": "bash scripts/build-web.sh"
+    "build:web": "bash scripts/build-web.sh",
+    "deploy": "npm run build:web && cf deploy dist-web"
   },
   "dependencies": {
     "@mlightcad/cad-simple-viewer": "1.8.7",
