@@ -220,7 +220,10 @@ async function openDrawing(name: string, load: () => Promise<ArrayBuffer>) {
     setFallbackFonts()
     const ok = await viewer.openDocument(name, content, {
       mode: AcEdOpenMode.Read,
-      minimumChunkSize: 1000
+      minimumChunkSize: 1000,
+      // Hiện cả layer "No Plot" như AutoCAD (chỉ không in, vẫn thấy trên màn hình).
+      // Thư viện mặc định ẩn hẳn các layer này → mất hình OLE, ghi chú… đặt trên đó.
+      drawNoPlotLayers: true
     })
     if (ok === false) throw new Error('trình đọc không mở được file này')
     fittedSheets.clear()
